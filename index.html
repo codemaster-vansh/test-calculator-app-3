@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A simple and beautiful calculator application for basic arithmetic operations.">
+    <meta property="og:title" content="Simple Calculator">
+    <meta property="og:description" content="A simple and beautiful calculator application for basic arithmetic operations.">
+    <meta property="og:image" content="https://example.com/image.png">
+    <meta property="og:url" content="https://example.com">
+    <title>Simple Calculator</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #FF5722;
+            --background-light: #FFFFFF;
+            --background-dark: #121212;
+            --text-light: #000000;
+            --text-dark: #FFFFFF;
+            --spacing-unit: 8px;
+            --border-radius: 4px;
+            --transition: 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            transition: background-color var(--transition);
+        }
+
+        body[data-theme='dark'] {
+            background-color: var(--background-dark);
+            color: var(--text-dark);
+        }
+
+        .calculator {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing-unit);
+            max-width: 400px;
+            padding: var(--spacing-unit);
+            border: 1px solid var(--primary);
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .display {
+            grid-column: span 4;
+            padding: var(--spacing-unit);
+            background-color: var(--secondary);
+            color: var(--text-dark);
+            font-size: 2em;
+            text-align: right;
+            border-radius: var(--border-radius);
+        }
+
+        button {
+            padding: var(--spacing-unit);
+            background-color: var(--primary);
+            color: var(--text-dark);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color var(--transition);
+        }
+
+        button:hover {
+            background-color: var(--secondary);
+        }
+
+        button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: var(--background-dark);
+                color: var(--text-dark);
+            }
+            .display {
+                background-color: var(--primary);
+            }
+        }
+    </style>
+</head>
+<body>
+    <main role="main">
+        <section class="calculator" aria-labelledby="calculator-title">
+            <h1 id="calculator-title" class="visually-hidden">Simple Calculator</h1>
+            <div class="display" aria-live="polite" id="display">0</div>
+            <button aria-label="Clear" id="clear">C</button>
+            <button aria-label="Divide" id="divide">/</button>
+            <button aria-label="Multiply" id="multiply">*</button>
+            <button aria-label="Subtract" id="subtract">-</button>
+            <button aria-label="7">7</button>
+            <button aria-label="8">8</button>
+            <button aria-label="9">9</button>
+            <button aria-label="Add" id="add">+</button>
+            <button aria-label="4">4</button>
+            <button aria-label="5">5</button>
+            <button aria-label="6">6</button>
+            <button id="equals" aria-label="Equals">=</button>
+            <button aria-label="1">1</button>
+            <button aria-label="2">2</button>
+            <button aria-label="3">3</button>
+            <button aria-label="0" class="zero">0</button>
+        </section>
+    </main>
+    <script>
+        'use strict';
+
+        const display = document.getElementById('display');
+        const buttons = Array.from(document.querySelectorAll('button'));
+        let currentInput = '';
+        let operator = '';
+        let previousInput = '';
+
+        const updateDisplay = () => {
+            display.textContent = currentInput || '0';
+        };
+
+        const clear = () => {
+            currentInput = '';
+            operator = '';
+            previousInput = '';
+            updateDisplay();
+        };
+
+        const calculate = () => {
+            if (previousInput && operator && currentInput) {
+                const prev = parseFloat(previousInput);
+                const curr = parseFloat(currentInput);
+                let result;
+                switch (operator) {
+                    case '+':
+                        result = prev + curr;
+                        break;
+                    case '-':
+                        result = prev - curr;
+                        break;
+                    case '*':
+                        result = prev * curr;
+                        break;
+                    case '/':
+                        result = prev / curr;
+                        break;
+                    default:
+                        return;
+                }
+                currentInput = result.toString();
+                operator = '';
+                previousInput = '';
+                updateDisplay();
+            }
+        };
+
+        buttons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                const value = e.target.textContent;
+
+                if (value === 'C') {
+                    clear();
+                } else if (['+', '-', '*', '/'].includes(value)) {
+                    if (currentInput) {
+                        previousInput = currentInput;
+                        operator = value;
+                        currentInput = '';
+                    }
+                } else if (value === '=') {
+                    calculate();
+                } else {
+                    currentInput += value;
+                }
+                updateDisplay();
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                clear();
+            } else if (['+', '-', '*', '/'].includes(e.key)) {
+                const operatorMap = { '+': '+', '-': '-', '*': '*', '/': '/' };
+                const operator = operatorMap[e.key];
+                if (currentInput) {
+                    previousInput = currentInput;
+                    operator = operator;
+                    currentInput = '';
+                }
+            } else if (e.key === 'Enter') {
+                calculate();
+            } else if (!isNaN(e.key)) {
+                currentInput += e.key;
+            }
+            updateDisplay();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDisplay();
+        });
+    </script>
+</body>
+</html>
